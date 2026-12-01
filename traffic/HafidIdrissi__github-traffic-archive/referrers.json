@@ -1293,5 +1293,15 @@
         "uniques": 5
       }
     ]
+  },
+  {
+    "taken_on": "2026-12-01",
+    "rows": [
+      {
+        "referrer": "github.com",
+        "count": 5,
+        "uniques": 5
+      }
+    ]
   }
 ]
