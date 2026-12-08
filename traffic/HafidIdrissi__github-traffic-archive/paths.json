@@ -5995,5 +5995,70 @@
         "uniques": 1
       }
     ]
+  },
+  {
+    "taken_on": "2026-12-08",
+    "rows": [
+      {
+        "path": "/HafidIdrissi/github-traffic-archive",
+        "title": "Overview",
+        "count": 5,
+        "uniques": 3
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/blob/main/docs/INTERPRETING_TOTALS.md",
+        "title": "/blob/main/docs/INTERPRETING_TOTALS.md",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/forks",
+        "title": "/forks",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/100",
+        "title": "/issues/100",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/13",
+        "title": "/issues/13",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/18",
+        "title": "/issues/18",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/24",
+        "title": "/issues/24",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/57",
+        "title": "/issues/57",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/74",
+        "title": "/issues/74",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/76",
+        "title": "/issues/76",
+        "count": 1,
+        "uniques": 1
+      }
+    ]
   }
 ]
