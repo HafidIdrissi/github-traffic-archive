@@ -22,6 +22,57 @@ def test_fresh_value_wins_for_a_repeated_day():
     assert merged[0]["uniques"] == 4
 
 
+def test_fresh_lower_values_replace_stored_values_and_keep_other_days():
+    """A downward correction is a fresh response too, so it wins over older data."""
+    stored = [
+        day("2025-12-20T00:00:00Z", 12, 7),  # outside the fresh window
+        day("2026-01-01T00:00:00Z", 9, 5),
+        day("2026-01-02T00:00:00Z", 6, 3),
+    ]
+    incoming = [
+        day("2026-01-01T00:00:00Z", 4, 2),  # corrected down from 9 / 5
+        day("2026-01-02T00:00:00Z", 6, 3),  # unchanged refresh
+        day("2026-01-03T00:00:00Z", 2, 1),
+    ]
+
+    merged = merge_timeseries(stored, incoming)
+
+    assert merged == [
+        day("2025-12-20T00:00:00Z", 12, 7),
+        day("2026-01-01T00:00:00Z", 4, 2),
+        day("2026-01-02T00:00:00Z", 6, 3),
+        day("2026-01-03T00:00:00Z", 2, 1),
+    ]
+    assert totals(merged) == {"days": 4, "count": 24, "uniques": 13}
+
+
+def test_fresh_explicit_zeroes_replace_stored_values_and_keep_other_days():
+    """Zero is a real measurement, not a missing value, and must overwrite history."""
+    stored = [
+        day("2025-12-31T00:00:00Z", 8, 6),  # outside the fresh window
+        day("2026-01-01T00:00:00Z", 9, 5),
+        day("2026-01-02T00:00:00Z", 6, 3),
+        day("2026-01-03T00:00:00Z", 2, 1),
+    ]
+    incoming = [
+        day("2026-01-01T00:00:00Z", 0, 0),  # both corrected to zero
+        day("2026-01-02T00:00:00Z", 0, 2),  # count corrected to zero
+        day("2026-01-03T00:00:00Z", 3, 0),  # uniques corrected to zero
+        day("2026-01-04T00:00:00Z", 0, 0),  # new day with explicit zeroes
+    ]
+
+    merged = merge_timeseries(stored, incoming)
+
+    assert merged == [
+        day("2025-12-31T00:00:00Z", 8, 6),
+        day("2026-01-01T00:00:00Z", 0, 0),
+        day("2026-01-02T00:00:00Z", 0, 2),
+        day("2026-01-03T00:00:00Z", 3, 0),
+        day("2026-01-04T00:00:00Z", 0, 0),
+    ]
+    assert totals(merged) == {"days": 5, "count": 11, "uniques": 8}
+
+
 def test_history_older_than_the_window_survives():
     """The whole point: days the API no longer returns must not be dropped."""
     stored = [day("2025-11-01T00:00:00Z", 5, 1)]

@@ -4,10 +4,10 @@ The traffic API returns a rolling fourteen-day window. Archiving it correctly
 turns on one question: when the same date appears in both the stored history
 and a fresh response, which one wins?
 
-The fresh one, always. A day's count keeps growing until that day closes in
-UTC, so a value fetched at 08:00 is a lower bound on the same day's value
-fetched at 23:00. Keeping the older number would permanently understate every
-day the archive was written more than once.
+The fresh one, always. A day's count usually grows until that day closes in
+UTC, but GitHub can also revise an earlier reading downward, including to zero.
+The newest response is still the best available value: keeping the older number
+would understate a day that grew or retain a figure GitHub has since corrected.
 
 Referrers and paths are not a time series. The API reports the top ten over the
 trailing fourteen days with no per-day breakdown, so those are stored as dated
@@ -30,7 +30,9 @@ def merge_timeseries(
 ) -> list[dict[str, Any]]:
     """Combine stored history with a fresh window, newest value winning.
 
-    Returns entries sorted by timestamp ascending. Input order is irrelevant.
+    A fresh reading replaces the stored day even when it is lower or zero; an
+    explicit zero is a measurement, not a missing entry. Returns entries sorted
+    by timestamp ascending. Input order is irrelevant.
 
     >>> old = [{"timestamp": "2026-01-01T00:00:00Z", "count": 3, "uniques": 2}]
     >>> new = [{"timestamp": "2026-01-01T00:00:00Z", "count": 9, "uniques": 4}]
