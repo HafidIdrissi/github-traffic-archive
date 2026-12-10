@@ -1418,5 +1418,25 @@
         "uniques": 1
       }
     ]
+  },
+  {
+    "taken_on": "2026-12-10",
+    "rows": [
+      {
+        "referrer": "Google",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "referrer": "github.com",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "referrer": "up-for-grabs.net",
+        "count": 1,
+        "uniques": 1
+      }
+    ]
   }
 ]
