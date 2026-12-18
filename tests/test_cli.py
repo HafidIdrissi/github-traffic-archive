@@ -591,6 +591,11 @@ def test_parse_repo_arg_deduplicates_preserving_first_occurrence_order():
     assert parsed == ["owner/a", "owner/b"]
 
 
+def test_parse_repo_arg_preserves_first_spelling_across_case_variants():
+    parsed = cli.parse_repo_arg("Owner/Repo, other/repo, OWNER/Repo, owner/repo, Owner/Next")
+    assert parsed == ["Owner/Repo", "other/repo", "Owner/Next"]
+
+
 def test_cli_repos_deduplicates_and_archives_each_repo_once(tmp_path, monkeypatch, fake_api, capsys):
     fetched_views: list[str] = []
     real_views = api.views
@@ -602,7 +607,7 @@ def test_cli_repos_deduplicates_and_archives_each_repo_once(tmp_path, monkeypatc
     monkeypatch.setattr(api, "views", tracking_views)
 
     code = cli.main([
-        "--repos", "owner/a, owner/a ,owner/b,owner/a",
+        "--repos", "owner/a, OWNER/A ,owner/b,owner/a,owner/B",
         "--token", "tok",
         "--out", str(tmp_path),
     ])
@@ -625,7 +630,7 @@ def test_cli_rejects_invalid_entry_after_duplicate_before_any_api_request(tmp_pa
 
     with pytest.raises(SystemExit) as exc_info:
         cli.main([
-            "--repos", "owner/a,owner/a,invalid-repo",
+            "--repos", "owner/a,owner/a,OWNER/A,invalid-repo",
             "--token", "tok",
             "--out", str(tmp_path),
         ])

@@ -207,6 +207,8 @@ traffic-archive --owner your-username --out traffic
 
 PowerShell uses `$env:GITHUB_TOKEN = "github_pat_..."`; the remaining commands are unchanged.
 
+Within one run, `--repos Owner/Repo,other/app,owner/repo` fetches `Owner/Repo` and `other/app` once each, in that order. The first spelling wins. Keep that spelling consistent across runs because the CLI does not rename existing archive folders or merge separate histories.
+
 The package uses only the Python standard library—there are no runtime dependencies or transitive releases that can break a scheduled run.
 
 ## How merging stays honest
