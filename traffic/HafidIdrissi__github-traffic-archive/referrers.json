@@ -1543,5 +1543,15 @@
         "uniques": 1
       }
     ]
+  },
+  {
+    "taken_on": "2026-12-18",
+    "rows": [
+      {
+        "referrer": "up-for-grabs.net",
+        "count": 1,
+        "uniques": 1
+      }
+    ]
   }
 ]
