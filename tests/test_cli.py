@@ -1,5 +1,6 @@
 import argparse
 import csv
+import datetime as dt
 import errno
 import json
 import os
@@ -7,6 +8,7 @@ import stat
 import struct
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -770,3 +772,27 @@ def test_cli_main_reports_large_count_summary(tmp_path, fake_api, capsys):
     assert code == 0
     captured = capsys.readouterr()
     assert "9007199254740993 views" in captured.out
+
+
+def test_multi_repo_run_keeps_starting_utc_date_across_midnight(tmp_path, monkeypatch):
+    instant = dt.datetime(2026, 1, 31, 23, 59, 59, tzinfo=dt.timezone.utc)
+    local = dt.timezone(dt.timedelta(hours=9))
+    snapshots = []
+
+    class Clock(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            if tz is None:
+                return instant.astimezone(local).replace(tzinfo=None)
+            return instant.astimezone(tz)
+
+    def archive(repo, token, out, today):
+        nonlocal instant
+        snapshots.append((repo, today))
+        instant += dt.timedelta(seconds=2)
+        return {"views": 0, "clones": 0, "views_days": 0}
+
+    monkeypatch.setattr(cli, "dt", SimpleNamespace(datetime=Clock, timezone=dt.timezone))
+    monkeypatch.setattr(cli, "archive_repo", archive)
+    assert cli.main(["--repos", "org/a,org/b", "--token", "fake", "--out", str(tmp_path)]) == 0
+    assert snapshots == [("org/a", "2026-01-31"), ("org/b", "2026-01-31")]
