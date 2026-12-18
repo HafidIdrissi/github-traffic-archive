@@ -770,3 +770,28 @@ def test_cli_main_reports_large_count_summary(tmp_path, fake_api, capsys):
     assert code == 0
     captured = capsys.readouterr()
     assert "9007199254740993 views" in captured.out
+
+
+def test_archive_outside_cwd_with_spaces_and_unicode(tmp_path, monkeypatch, fake_api):
+    cwd = tmp_path / "working"
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+    out = tmp_path / "Caf\u00e9 reports" / "\u6771\u4eac archives"
+    assert cli.main(["--repos", "owner/repo", "--token", "fake", "--out", str(out)]) == 0
+    assert not list(cwd.iterdir())
+    base = out / "owner__repo"
+    assert {path.name for path in base.iterdir()} == {
+        "views.json", "views.csv", "clones.json", "clones.csv", "paths.json", "referrers.json",
+    }
+    for metric in ("views", "clones"):
+        assert json.loads((base / f"{metric}.json").read_text(encoding="utf-8")) == fake_api[metric]
+        with (base / f"{metric}.csv").open(encoding="utf-8", newline="") as stream:
+            assert list(csv.DictReader(stream)) == [
+                {"date": item["timestamp"][:10], "count": str(item["count"]),
+                 "uniques": str(item["uniques"])}
+                for item in fake_api[metric]
+            ]
+    for metric in ("paths", "referrers"):
+        snapshot, = json.loads((base / f"{metric}.json").read_text(encoding="utf-8"))
+        assert snapshot["rows"] == fake_api[metric]
+        assert snapshot["taken_on"]
