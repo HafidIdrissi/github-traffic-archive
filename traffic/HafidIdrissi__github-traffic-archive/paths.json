@@ -6540,5 +6540,22 @@
         "uniques": 1
       }
     ]
+  },
+  {
+    "taken_on": "2026-12-21",
+    "rows": [
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/41",
+        "title": "/issues/41",
+        "count": 1,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/56",
+        "title": "/issues/56",
+        "count": 1,
+        "uniques": 1
+      }
+    ]
   }
 ]
