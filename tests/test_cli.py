@@ -532,6 +532,32 @@ def test_second_run_preserves_days_the_api_no_longer_returns(tmp_path, fake_api)
     assert "2026-01-02T00:00:00Z" in stamps
 
 
+def test_empty_timeseries_window_retains_existing_history(tmp_path, fake_api):
+    """A successful empty views/clones window must keep archived daily JSON and CSV."""
+    today = "2026-01-02"
+    cli.archive_repo("owner/repo", "tok", tmp_path, today)
+
+    base = tmp_path / "owner__repo"
+    views_json_before = json.loads((base / "views.json").read_text(encoding="utf-8"))
+    clones_json_before = json.loads((base / "clones.json").read_text(encoding="utf-8"))
+    with (base / "views.csv").open(encoding="utf-8", newline="") as fh:
+        views_csv_before = list(csv.reader(fh))
+    with (base / "clones.csv").open(encoding="utf-8", newline="") as fh:
+        clones_csv_before = list(csv.reader(fh))
+
+    # Empty is a successful response, not a fetch failure (which would raise).
+    fake_api["views"] = []
+    fake_api["clones"] = []
+    cli.archive_repo("owner/repo", "tok", tmp_path, today)
+
+    assert json.loads((base / "views.json").read_text(encoding="utf-8")) == views_json_before
+    assert json.loads((base / "clones.json").read_text(encoding="utf-8")) == clones_json_before
+    with (base / "views.csv").open(encoding="utf-8", newline="") as fh:
+        assert list(csv.reader(fh)) == views_csv_before
+    with (base / "clones.csv").open(encoding="utf-8", newline="") as fh:
+        assert list(csv.reader(fh)) == clones_csv_before
+
+
 def test_corrupt_archive_is_not_silently_overwritten(tmp_path, fake_api):
     base = tmp_path / "owner__repo"
     base.mkdir(parents=True)
