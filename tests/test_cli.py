@@ -566,6 +566,44 @@ def test_corrupt_archive_is_not_silently_overwritten(tmp_path, fake_api):
         cli.archive_repo("owner/repo", "tok", tmp_path, "2026-01-02")
 
 
+@pytest.mark.parametrize("filename", ["views.json", "clones.json"])
+@pytest.mark.parametrize("bad_row,field", [
+    (None, "object"),
+    ({"count": 1, "uniques": 1}, "timestamp"),
+    ({"timestamp": "2026-02-30T00:00:00Z", "count": 1, "uniques": 1}, "timestamp"),
+    ({"timestamp": "2026-01-02T00:00:00Z", "uniques": 0}, "count"),
+    ({"timestamp": "2026-01-02T00:00:00Z", "count": True, "uniques": 0}, "count"),
+    ({"timestamp": "2026-01-02T00:00:00Z", "count": 1, "uniques": -1}, "uniques"),
+    ({"timestamp": "2026-01-02T00:00:00Z", "count": 1, "uniques": "private-value"}, "uniques"),
+])
+def test_invalid_stored_row_preserves_entire_archive(
+    tmp_path, fake_api, capsys, filename, bad_row, field,
+):
+    cli.archive_repo("owner/repo", "dummy-token", tmp_path, "2026-01-02")
+    base = tmp_path / "owner__repo"
+    old = {"timestamp": "2026-01-01T00:00:00Z", "count": 0, "uniques": 0}
+    (base / filename).write_text(json.dumps([old, bad_row]), encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in base.iterdir()}
+    fake_api["views"][0]["count"] += 1  # An early write would change views even if clones fails.
+
+    code = cli.main(["--repos", "owner/repo", "--token", "dummy-token", "--out", str(tmp_path)])
+
+    assert code == 1
+    assert {p.name: p.read_bytes() for p in base.iterdir()} == before
+    error = capsys.readouterr().err
+    assert filename in error and "row 2" in error and field in error
+    assert "private-value" not in error and "dummy-token" not in error
+
+
+def test_stored_series_must_be_a_list(tmp_path, fake_api):
+    base = tmp_path / "owner__repo"
+    base.mkdir()
+    (base / "clones.json").write_bytes(b"{}")
+    with pytest.raises(api.TrafficError, match=r"clones\.json.*list"):
+        cli.archive_repo("owner/repo", "tok", tmp_path, "2026-01-02")
+    assert {p.name: p.read_bytes() for p in base.iterdir()} == {"clones.json": b"{}"}
+
+
 @pytest.mark.parametrize("failing_endpoint", ["views", "clones", "referrers", "paths"])
 def test_one_unreadable_repo_does_not_abandon_the_others(
     tmp_path, monkeypatch, fake_api, capsys, failing_endpoint,

@@ -52,6 +52,33 @@ def _read_json(path: Path, default):
         raise SystemExit(f"{path} is not valid JSON ({err}). Refusing to overwrite it.")
 
 
+def _read_timeseries(path: Path) -> list[dict]:
+    """Reject malformed history before a merge can drop or replace a row."""
+    rows = _read_json(path, [])
+    if not isinstance(rows, list):
+        raise api.TrafficError(f"{path}: expected a JSON list.")
+
+    for number, row in enumerate(rows, start=1):
+        location = f"{path}, row {number}"
+        if not isinstance(row, dict):
+            raise api.TrafficError(f"{location}: expected a JSON object.")
+
+        # Timestamps are also the exact keys used to replace overlapping days.
+        stamp = row.get("timestamp")
+        try:
+            parsed = dt.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
+        except (TypeError, ValueError):
+            parsed = None
+        if parsed is None or parsed.isoformat() + "Z" != stamp:
+            raise api.TrafficError(f"{location}: expected a timestamp in YYYY-MM-DDTHH:MM:SSZ format.")
+
+        for field in ("count", "uniques"):
+            value = row.get(field)
+            if type(value) is not int or value < 0:  # JSON booleans are not counts.
+                raise api.TrafficError(f"{location}: expected a non-negative integer for {field}.")
+    return rows
+
+
 _POSIX_ACL = "system.posix_acl_access"
 
 
@@ -172,10 +199,12 @@ def archive_repo(repo: str, token: str, out: Path, today: str) -> dict[str, int]
         "paths": api.paths(repo, token),
     }
 
+    # A bad clones archive must not leave the views files partially refreshed.
+    stored = {metric: _read_timeseries(base / f"{metric}.json") for metric in ("views", "clones")}
     summary: dict[str, int] = {}
-    for metric in ("views", "clones"):
+    for metric, history in stored.items():
         path = base / f"{metric}.json"
-        merged = merge_timeseries(_read_json(path, []), collected[metric])
+        merged = merge_timeseries(history, collected[metric])
         _write_json(path, merged)
         _write_csv(base / f"{metric}.csv", to_csv_rows(merged))
         t = totals(merged)
