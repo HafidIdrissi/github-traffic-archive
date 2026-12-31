@@ -33,8 +33,9 @@ def parse_repo_arg(repo_str: str) -> list[str]:
             raise argparse.ArgumentTypeError(
                 f"Invalid repository format '{repo}'. Expected 'owner/name' (e.g. 'owner/repo')."
             )
-        if repo not in seen:
-            seen.add(repo)
+        key = repo.casefold()
+        if key not in seen:
+            seen.add(key)
             repos.append(repo)
     return repos
 
