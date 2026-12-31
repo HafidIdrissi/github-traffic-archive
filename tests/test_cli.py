@@ -124,6 +124,24 @@ def test_archive_writes_json_and_csv_per_metric(tmp_path, fake_api):
         assert (base / name).exists(), name
 
 
+def test_same_day_rerun_preserves_archive_bytes_and_summary(tmp_path, fake_api):
+    fake_api["paths"][0]["title"] = "Café 東京"
+    fake_api["referrers"][0]["referrer"] = "münchen.example"
+    base = tmp_path / "fictional__repo"
+    files = ("views.json", "views.csv", "clones.json", "clones.csv",
+             "referrers.json", "paths.json")
+
+    first = cli.archive_repo("fictional/repo", "tok", tmp_path, "2026-01-02")
+    before = {name: (base / name).read_bytes() for name in files}
+    assert "Café 東京".encode("utf-8") in before["paths.json"]
+    assert "münchen.example".encode("utf-8") in before["referrers.json"]
+
+    again = cli.archive_repo("fictional/repo", "tok", tmp_path, "2026-01-02")
+    assert again == first
+    for name in files:
+        assert (base / name).read_bytes() == before[name], name
+
+
 linux_only = pytest.mark.skipif(sys.platform != "linux", reason="atomic replacement is Linux-only (#14)")
 
 
