@@ -6853,5 +6853,70 @@
         "uniques": 1
       }
     ]
+  },
+  {
+    "taken_on": "2027-01-01",
+    "rows": [
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/pull/144",
+        "title": "/pull/144",
+        "count": 5,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive",
+        "title": "Overview",
+        "count": 3,
+        "uniques": 3
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/pull/139",
+        "title": "/pull/139",
+        "count": 3,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/pull/140",
+        "title": "/pull/140",
+        "count": 3,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/actions/runs/49579600988",
+        "title": "/actions/runs/49579600988",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/actions/runs/49583225851",
+        "title": "/actions/runs/49583225851",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/actions/runs/49584396055",
+        "title": "/actions/runs/49584396055",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/actions/runs/50281924684",
+        "title": "/actions/runs/50281924684",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/actions/runs/52144454485",
+        "title": "/actions/runs/52144454485",
+        "count": 2,
+        "uniques": 1
+      },
+      {
+        "path": "/HafidIdrissi/github-traffic-archive/issues/113",
+        "title": "/issues/113",
+        "count": 2,
+        "uniques": 1
+      }
+    ]
   }
 ]
